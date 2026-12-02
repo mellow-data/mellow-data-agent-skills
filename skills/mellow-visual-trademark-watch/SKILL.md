@@ -1,19 +1,45 @@
 ---
 name: mellow-visual-trademark-watch
-description: Run UKIPO trademark and WIPO Hague industrial design searches, visual vector similarity by registration ID or precomputed DINOv2/OpenCLIP embeddings, phonetic screening, and per-tenant watchlists via REST or Remote MCP.
+description: UKIPO trademarks and WIPO Hague international designs with DINOv2 (768d) and OpenCLIP (512d) similarity lookup plus phonetic search and per-tenant watchlists.
 ---
 
 # Mellow Visual Trademark & Design Watch Skill
 
-Base URL: `https://ip.mellowdata.net`
-Remote MCP: `https://ip.mellowdata.net/mcp` (Streamable HTTP JSON-RPC 2.0)
-OpenAPI 3.1: `https://ip.mellowdata.net/openapi.json`
-Portal: `https://mellowdata.net/visual-trademark-watch`
+- Base URL: `https://ip.mellowdata.net`
+- Remote MCP (Streamable HTTP JSON-RPC 2.0): `https://ip.mellowdata.net/mcp`
+- OpenAPI 3.1: `https://ip.mellowdata.net/openapi.json`
+- Live Health & Counts: `https://ip.mellowdata.net/v1/health` (public)
+- Documentation: https://mellowdata.net/visual-trademark-watch
 
-## Endpoints & MCP Tools
+## Verified REST Endpoints
 
-- `GET /v1/health`: Live mark/design counts, indexed DINOv2 (768d) and OpenCLIP (512d) view counts plus latest bulletin date (public).
-- `GET /v1/marks` (`search_trademarks`): Search 213,651 UKIPO trademarks and WIPO Hague designs by `q`, `phonetic`, `jurisdiction` (`UKIPO`, `WIPO_HAGUE`), `ip_type` (`trademark`, `design`), `nice_class`, `locarno_class`, `has_image`, `limit`, `offset`.
-- `GET /v1/similar/{jurisdiction}/{application_number}` (`find_similar_marks`): Live dual-vector visual similarity for an indexed registration (for example `UKIPO/UK00004474902` or `WIPO_HAGUE/DM/241655`).
-- `POST /v1/visual-search` (`visual_trademark_search`): Verbal/phonetic screening (`verbal_text`) or live vector search with precomputed `dinov2_vector` (768d) / `clip_vector` (512d) arrays. On-the-fly raw image URL embedding is not executed on the edge Worker.
-- `GET / POST / DELETE /v1/watch`: Per-tenant watchlists isolated by API key or marketplace buyer identity (`X-Watch-Token` fallback).
+| Method & Route | Query / Path Parameters | JSON Body Fields |
+| --- | --- | --- |
+| `GET /v1/health` | none | none |
+| `GET /v1/marks` | `q`, `phonetic`, `office` (UKIPO/WIPO_HAGUE), `ip_type` (trademark/design), `nice_class`, `locarno_class`, `madrid_only`, `has_image`, `pub_after`, `limit`, `offset` | none |
+| `GET /v1/similar/{office}/{id}` | `office` (UKIPO/WIPO_HAGUE), `id`, `target_office` (UKIPO/WIPO_HAGUE), `ip_type` (trademark/design), `top_k` | none |
+| `POST /v1/visual-search` | none | `dinov2_vector`, `clip_vector`, `record_id`, `registration_number`, `verbal_text`, `office`, `ip_type`, `nice_classes`, `locarno_classes`, `top_k` |
+| `GET /v1/watch` | `X-Watch-Token`, `limit` | none |
+| `POST /v1/watch` | `X-Watch-Token` | `label`, `ip_type`, `verbal_mark`, `reference_image_url`, `nice_classes`, `locarno_classes`, `min_score`, `webhook_url` |
+| `DELETE /v1/watch/{watch_id}` | `X-Watch-Token`, `watch_id` | none |
+| `GET /v1/watch/{watch_id}/alerts` | `X-Watch-Token`, `watch_id`, `risk_level` (HIGH/MEDIUM/LOW/FALSE_POSITIVE/PENDING), `limit` | none |
+
+## Verified MCP Tools (`POST https://ip.mellowdata.net/mcp`)
+
+| MCP Tool Name | Input Properties |
+| --- | --- |
+| `search_ip_marks` | `q`, `phonetic`, `office`, `ip_type`, `mark_feature`, `nice_class`, `locarno_class`, `madrid_only`, `has_image`, `pub_after`, `limit`, `offset` |
+| `find_similar_marks` | `office`, `id`, `target_office`, `ip_type`, `top_k` |
+| `visual_clearance_search` | `record_id`, `registration_number`, `verbal_text`, `office`, `ip_type`, `nice_classes`, `locarno_classes`, `dinov2_vector`, `clip_vector`, `top_k` |
+| `list_watch_portfolio` | `limit` |
+| `create_watch_item` | `label`, `ip_type`, `verbal_mark`, `reference_image_url`, `nice_classes`, `locarno_classes`, `min_score`, `webhook_url` |
+| `list_collision_alerts` | `watch_id`, `risk_level`, `limit` |
+
+## Visual Search Note
+
+`POST /v1/visual-search` supports `verbal_text`, indexed `record_id` / `registration_number`, or precomputed `dinov2_vector` (768d) and `clip_vector` (512d) arrays. On-the-fly raw image URL embedding is not executed on the edge Worker.
+
+## Authentication
+
+`/v1/health`, `/openapi.json`, and MCP discovery (`initialize`, `notifications/initialized`, `tools/list`) are public.
+All `/v1/*` data routes and MCP `tools/call` requests require `X-API-Key` or `Authorization: Bearer <key>` (or RapidAPI / API.market / Zyla marketplace headers).

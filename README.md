@@ -1,6 +1,6 @@
 # Mellow Data Agent Skills
 
-Open-source `SKILL.md` packages for AI coding and research agents (Claude Code, Cursor, Codex, Antigravity) to query Mellow Data's five structured public-record REST APIs and Streamable HTTP MCP servers.
+Open-source `SKILL.md` packages generated directly from the live OpenAPI 3.1 specs and MCP `tools/list` manifests of Mellow Data's five public-record APIs.
 
 Portal and documentation: https://mellowdata.net
 Contact: hello@mellowdata.net
@@ -8,13 +8,13 @@ GitHub organization: https://github.com/mellow-data
 
 ## Included Skills
 
-| Skill Folder | Endpoint | Live Scope |
-| --- | --- | --- |
-| `skills/mellow-public-records/SKILL.md` | `https://api.mellowdata.net` (`/mcp`, `/v1/*`) | 88,476 rows across US DOT highway bid tabs, US EPA pesticide labels, US state DEQ Title V air permits, UK Companies House PDF financials, corporate e-commerce brands, plus B2B podcast sponsors. |
-| `skills/mellow-ats-jobs/SKILL.md` | `https://jobs.mellowdata.net` (`/mcp`, `/v1/jobs`) | 18,801 live roles across 166 Greenhouse, Lever, Ashby, and SmartRecruiters boards with annualized USD salaries and remote classification. |
-| `skills/mellow-visual-trademark-watch/SKILL.md` | `https://ip.mellowdata.net` (`/mcp`, `/v1/marks`) | 213,651 UKIPO trademarks and WIPO Hague designs (118,678 DINOv2/OpenCLIP vector-indexed views) plus phonetic clearance and watchlists. |
-| `skills/mellow-arabic-gazette/SKILL.md` | `https://gazette.mellowdata.net` (`/mcp`, `/v1/gazette`) | 240 bilingual Arabic/English decrees from Qatar Al Meezan and Egypt Manshurat with official deep links and per-tenant alert watches. |
-| `skills/mellow-expiring-domains/SKILL.md` | `https://domains.mellowdata.net` (`/mcp`, `/v1/domains`) | Active GoDaddy closeout domains scored against Wayback Machine history for spam plus redirect hijack and doorway signals. |
+| Skill Folder | Base URL | Verified REST Routes | Verified MCP Tools |
+| --- | --- | --- | --- |
+| `skills/mellow-public-records/SKILL.md` | `https://api.mellowdata.net` | `/v1/brands`, `/v1/podcasts`, `/v1/uk-filings`, `/v1/dot-bids`, `/v1/deq-permits`, `/v1/epa-labels` | `search_brands`, `search_podcast_sponsors`, `search_uk_filings`, `search_dot_bid_tabs`, `search_deq_air_permits`, `search_epa_pesticide_labels` |
+| `skills/mellow-ats-jobs/SKILL.md` | `https://jobs.mellowdata.net` | `/v1/stats`, `/v1/jobs`, `/v1/companies` | `search_ats_jobs` |
+| `skills/mellow-visual-trademark-watch/SKILL.md` | `https://ip.mellowdata.net` | `/v1/marks`, `/v1/similar/{office}/{id}`, `/v1/visual-search`, `/v1/watch`, `/v1/watch/{watch_id}`, `/v1/watch/{watch_id}/alerts` | `search_ip_marks`, `find_similar_marks`, `visual_clearance_search`, `list_watch_portfolio`, `create_watch_item`, `list_collision_alerts` |
+| `skills/mellow-arabic-gazette/SKILL.md` | `https://gazette.mellowdata.net` | `/v1/decrees`, `/v1/decrees/{decree_id}`, `/v1/decrees/export.csv`, `/v1/alerts`, `/v1/alerts/{rule_id}`, `/v1/alerts/{rule_id}/matches` | `search_arabic_decrees`, `get_decree_detail`, `export_decrees_csv`, `list_alert_rules`, `create_alert_rule`, `get_gazette_health` |
+| `skills/mellow-expiring-domains/SKILL.md` | `https://domains.mellowdata.net` | `/v1/domains`, `/v1/domains/{domain}`, `/v1/clean-picks` | `search_expiring_domains`, `inspect_domain_history`, `get_clean_domain_picks`, `get_dataset_health` |
 
 ## Authentication
 
